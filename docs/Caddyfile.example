@@ -1,0 +1,16 @@
+# Caddy v2 示例配置（用于 --tunnel ssh-bridge 自建云服务器入口）
+# 特性：仅暴露特定路径 /_ra/*，直接访问 IP 根路径返回 404，不影响同机其他 HTTPS 域名站点。
+# 请将 YOUR_SERVER_IP 替换为你的服务器公网 IP，将 127.0.0.1:18765 替换为你的 RA_BRIDGE_IP:RA_BRIDGE_PORT。
+
+http://YOUR_SERVER_IP {
+	@remote_assist path /_ra/*
+	handle @remote_assist {
+		uri strip_prefix /_ra
+		reverse_proxy 127.0.0.1:18765 {
+			flush_interval -1
+		}
+	}
+	handle {
+		respond 404
+	}
+}
